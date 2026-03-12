@@ -1,0 +1,1231 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mogoka Shop — Duka Manager</title>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;500;600;700;800;900&family=Barlow:wght@300;400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+:root{
+  --bg:#0a0800;
+  --s1:#100e00;
+  --s2:#181400;
+  --card:#1c1800;
+  --card2:#221e00;
+  --border:#2a2400;
+  --border2:#363000;
+  --gold:#f5c400;
+  --gold2:#d4a900;
+  --gold3:#ffdb4d;
+  --gold4:#fff3b0;
+  --green:#22c55e;
+  --green2:#16a34a;
+  --red:#ef4444;
+  --red2:#dc2626;
+  --orange:#f97316;
+  --blue:#3b82f6;
+  --purple:#a855f7;
+  --text:#f5f0d0;
+  --muted:#6b6020;
+  --muted2:#9a8c30;
+  --r:8px;--r2:12px;--r3:18px;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+html{scroll-behavior:smooth;}
+body{background:var(--bg);color:var(--text);font-family:'Barlow',sans-serif;min-height:100vh;overflow-x:hidden;}
+::-webkit-scrollbar{width:4px;height:4px;}
+::-webkit-scrollbar-track{background:var(--bg);}
+::-webkit-scrollbar-thumb{background:var(--border2);border-radius:4px;}
+
+/* ── HEADER ── */
+header{
+  background:linear-gradient(180deg,#050400,var(--s1));
+  border-bottom:2px solid var(--gold2);
+  padding:0 16px;display:flex;align-items:center;gap:14px;
+  position:sticky;top:0;z-index:100;min-height:52px;
+  box-shadow:0 4px 24px rgba(245,196,0,.08);
+}
+.logo{display:flex;align-items:center;gap:10px;padding-right:14px;border-right:1px solid var(--border2);}
+.logo-icon{
+  width:38px;height:38px;background:linear-gradient(135deg,var(--gold),var(--gold2));
+  border-radius:10px;display:grid;place-items:center;font-size:1.3rem;flex-shrink:0;
+  box-shadow:0 0 14px rgba(245,196,0,.3);
+}
+.logo-name{font-family:'Barlow Condensed',sans-serif;font-size:1.4rem;font-weight:900;letter-spacing:1px;color:var(--gold);}
+.logo-sub{font-size:.52rem;color:var(--muted2);letter-spacing:2px;text-transform:uppercase;font-weight:600;}
+
+.nav{display:flex;gap:0;overflow-x:auto;flex:1;scrollbar-width:none;}
+.nav::-webkit-scrollbar{display:none;}
+.nb{background:none;border:none;border-bottom:2px solid transparent;color:var(--muted2);
+  padding:10px 13px;cursor:pointer;font-family:'Barlow Condensed',sans-serif;
+  font-size:.95rem;font-weight:600;letter-spacing:.5px;white-space:nowrap;transition:all .18s;}
+.nb:hover{color:var(--text);}
+.nb.active{color:var(--gold);border-bottom-color:var(--gold);}
+
+.hdr-right{display:flex;align-items:center;gap:8px;margin-left:auto;flex-shrink:0;}
+.live-dot{width:7px;height:7px;border-radius:50%;background:var(--green);animation:blink 2s infinite;}
+.live-dot.off{background:var(--red);animation:none;}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.2}}
+.live-txt{font-size:.58rem;color:var(--muted2);font-weight:600;text-transform:uppercase;letter-spacing:1px;}
+.date-badge{font-family:'Barlow Condensed',sans-serif;font-size:.82rem;font-weight:600;
+  color:var(--gold);background:var(--card);border:1px solid var(--border2);
+  padding:4px 10px;border-radius:var(--r);}
+
+/* ── MAIN ── */
+.main{padding:14px;max-width:1300px;margin:0 auto;}
+.tab{display:none;animation:fi .2s ease;}
+.tab.active{display:block;}
+@keyframes fi{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+
+/* ── SECTION TITLE ── */
+.sec{font-family:'Barlow Condensed',sans-serif;font-weight:800;font-size:.78rem;
+  color:var(--gold);letter-spacing:3px;text-transform:uppercase;
+  display:flex;align-items:center;gap:9px;margin-bottom:13px;}
+.sec::after{content:'';flex:1;height:1px;background:linear-gradient(90deg,var(--border2),transparent);}
+
+/* ── STAT GRID ── */
+.sg{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin-bottom:14px;}
+.sbox{
+  background:var(--card);border:1px solid var(--border);border-radius:var(--r2);
+  padding:12px 14px;position:relative;overflow:hidden;cursor:default;
+  transition:border .2s;
+}
+.sbox:hover{border-color:var(--border2);}
+.sbox::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;}
+.sbox.gd::before{background:linear-gradient(90deg,var(--gold),var(--gold2));}
+.sbox.gr::before{background:var(--green);}
+.sbox.rd::before{background:var(--red);}
+.sbox.or::before{background:var(--orange);}
+.sbox.pu::before{background:var(--purple);}
+.sbox.bl::before{background:var(--blue);}
+.sl{font-size:.54rem;text-transform:uppercase;letter-spacing:1.5px;color:var(--muted);margin-bottom:3px;font-weight:700;}
+.sv{font-family:'Barlow Condensed',sans-serif;font-size:1.6rem;font-weight:800;line-height:1;}
+.sv.gd{color:var(--gold)}.sv.gr{color:var(--green)}.sv.rd{color:var(--red)}.sv.or{color:var(--orange)}.sv.pu{color:var(--purple)}.sv.bl{color:var(--blue)}
+.ss{font-size:.58rem;color:var(--muted);margin-top:3px;}
+
+/* ── LAYOUT GRIDS ── */
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;}
+@media(max-width:700px){.g2,.g3{grid-template-columns:1fr}.main{padding:9px}}
+
+/* ── CARD ── */
+.card{background:var(--card);border:1px solid var(--border);border-radius:var(--r2);padding:14px;}
+.card-title{font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:.82rem;
+  color:var(--gold);letter-spacing:2px;text-transform:uppercase;
+  margin-bottom:11px;padding-bottom:8px;border-bottom:1px solid var(--border);}
+
+/* ── FORM ── */
+.frow{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px;}
+.fg{flex:1;min-width:110px;display:flex;flex-direction:column;gap:3px;}
+.label{font-size:.55rem;color:var(--muted2);letter-spacing:1.5px;text-transform:uppercase;font-weight:700;}
+.inp{width:100%;background:var(--s2);border:1px solid var(--border);border-radius:var(--r);
+  color:var(--text);padding:7px 10px;font-family:'Barlow',sans-serif;font-size:.84rem;
+  outline:none;transition:border .18s;}
+.inp:focus{border-color:var(--gold);}
+.inp option{background:var(--s1);}
+textarea.inp{resize:vertical;min-height:54px;line-height:1.5;}
+
+/* ── BUTTONS ── */
+.btn{padding:7px 15px;border-radius:var(--r);border:none;cursor:pointer;
+  font-family:'Barlow Condensed',sans-serif;font-size:.95rem;font-weight:700;
+  letter-spacing:.5px;transition:all .18s;display:inline-flex;align-items:center;gap:5px;white-space:nowrap;}
+.btn-gd{background:linear-gradient(135deg,var(--gold),var(--gold2));color:#000;}
+.btn-gd:hover{background:linear-gradient(135deg,var(--gold3),var(--gold));}
+.btn-gr{background:var(--green);color:#fff;}.btn-gr:hover{background:var(--green2);}
+.btn-rd{background:var(--red);color:#fff;}.btn-rd:hover{background:var(--red2);}
+.btn-or{background:var(--orange);color:#fff;}
+.btn-ghost{background:var(--card2);color:var(--text);border:1px solid var(--border2);}
+.btn-ghost:hover{border-color:var(--gold);}
+.btn-sm{padding:4px 10px;font-size:.82rem;}
+.btn-xs{padding:2px 8px;font-size:.72rem;}
+
+/* ── BADGES ── */
+.badge{display:inline-block;padding:2px 8px;border-radius:4px;font-size:.62rem;font-weight:700;text-transform:uppercase;letter-spacing:.5px;font-family:'Barlow Condensed',sans-serif;}
+.b-gd{background:rgba(245,196,0,.12);color:var(--gold);}
+.b-gr{background:rgba(34,197,94,.12);color:var(--green);}
+.b-rd{background:rgba(239,68,68,.12);color:var(--red);}
+.b-or{background:rgba(249,115,22,.12);color:var(--orange);}
+.b-pu{background:rgba(168,85,247,.12);color:var(--purple);}
+.b-bl{background:rgba(59,130,246,.12);color:var(--blue);}
+
+/* ── TABLE ── */
+.tw{overflow-x:auto;border-radius:var(--r);border:1px solid var(--border);margin-bottom:12px;}
+.tbl{width:100%;border-collapse:collapse;}
+.tbl thead{background:#050400;}
+.tbl th{padding:7px 11px;text-align:left;font-size:.57rem;letter-spacing:1.5px;
+  color:var(--muted);text-transform:uppercase;border-bottom:1px solid var(--border);
+  font-weight:700;white-space:nowrap;font-family:'Barlow Condensed',sans-serif;}
+.tbl td{padding:9px 11px;border-top:1px solid var(--border);font-size:.81rem;vertical-align:middle;}
+.tbl tr:hover td{background:rgba(245,196,0,.02);}
+
+/* ── POS SPECIFIC ── */
+.pos-layout{display:grid;grid-template-columns:1fr 340px;gap:12px;align-items:start;}
+@media(max-width:900px){.pos-layout{grid-template-columns:1fr}}
+.items-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px;}
+.item-btn{
+  background:var(--card);border:1px solid var(--border);border-radius:var(--r2);
+  padding:12px 10px;cursor:pointer;text-align:center;transition:all .18s;
+  display:flex;flex-direction:column;align-items:center;gap:5px;
+}
+.item-btn:hover{border-color:var(--gold);background:var(--card2);transform:translateY(-2px);}
+.item-btn:active{transform:scale(.96);}
+.item-emoji{font-size:1.8rem;line-height:1;}
+.item-name{font-family:'Barlow Condensed',sans-serif;font-size:.88rem;font-weight:700;
+  color:var(--text);letter-spacing:.3px;line-height:1.2;}
+.item-price{font-size:.72rem;color:var(--gold);font-weight:600;}
+.item-stock{font-size:.6rem;color:var(--muted2);}
+.item-low{border-color:var(--red)!important;}
+.item-out{opacity:.4;pointer-events:none;}
+
+.cart-panel{background:var(--card);border:1px solid var(--border);border-radius:var(--r2);padding:14px;position:sticky;top:66px;}
+.cart-title{font-family:'Barlow Condensed',sans-serif;font-size:1rem;font-weight:800;
+  color:var(--gold);letter-spacing:2px;text-transform:uppercase;margin-bottom:10px;
+  padding-bottom:8px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;}
+.cart-items{min-height:80px;max-height:300px;overflow-y:auto;margin-bottom:10px;}
+.cart-row{display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid var(--border);}
+.cart-row-name{flex:1;font-size:.83rem;font-weight:500;}
+.cart-qty{display:flex;align-items:center;gap:5px;}
+.cart-qty-btn{background:var(--border2);border:none;color:var(--text);width:22px;height:22px;
+  border-radius:4px;cursor:pointer;font-size:.85rem;display:grid;place-items:center;transition:all .15s;}
+.cart-qty-btn:hover{background:var(--gold);color:#000;}
+.cart-qty-n{font-family:'Barlow Condensed',sans-serif;font-weight:700;min-width:22px;text-align:center;font-size:.95rem;}
+.cart-row-price{font-weight:700;color:var(--gold);font-size:.83rem;min-width:64px;text-align:right;}
+.cart-empty{text-align:center;padding:20px;color:var(--muted);font-size:.8rem;}
+.cart-total{font-family:'Barlow Condensed',sans-serif;font-size:1.3rem;font-weight:800;
+  color:var(--gold);display:flex;justify-content:space-between;align-items:center;
+  padding:8px 0;border-top:1px solid var(--border2);}
+.cart-actions{display:flex;flex-direction:column;gap:6px;margin-top:8px;}
+.cart-note{width:100%;margin-bottom:4px;}
+.pay-method{display:flex;gap:5px;margin-bottom:6px;}
+.pay-btn{flex:1;background:var(--s2);border:1px solid var(--border);border-radius:var(--r);
+  color:var(--muted2);padding:6px;cursor:pointer;font-family:'Barlow Condensed',sans-serif;
+  font-size:.82rem;font-weight:600;transition:all .18s;text-align:center;}
+.pay-btn.active{background:var(--gold);color:#000;border-color:var(--gold);}
+
+/* ── DEBT ── */
+.debt-card{background:var(--card);border:1px solid var(--border);border-radius:var(--r2);
+  padding:12px 14px;margin-bottom:8px;transition:border .18s;}
+.debt-card:hover{border-color:var(--border2);}
+.debt-name{font-family:'Barlow Condensed',sans-serif;font-size:1rem;font-weight:700;color:var(--text);}
+.debt-amt{font-family:'Barlow Condensed',sans-serif;font-size:1.2rem;font-weight:800;color:var(--red);}
+.debt-bar{height:5px;background:var(--border);border-radius:3px;margin:6px 0;overflow:hidden;}
+.debt-fill{height:100%;background:linear-gradient(90deg,var(--green),var(--green2));border-radius:3px;transition:width .6s;}
+
+/* ── MODAL ── */
+.mbd{display:none;position:fixed;inset:0;z-index:200;background:rgba(0,0,0,.88);
+  backdrop-filter:blur(4px);align-items:center;justify-content:center;padding:12px;}
+.mbd.open{display:flex;}
+.modal{background:var(--s1);border:1px solid var(--border2);border-top:3px solid var(--gold);
+  border-radius:var(--r2);padding:20px;width:100%;max-width:520px;
+  box-shadow:0 28px 80px rgba(0,0,0,.9);animation:min .2s ease;max-height:92vh;overflow-y:auto;}
+@keyframes min{from{transform:scale(.93);opacity:0}to{transform:scale(1);opacity:1}}
+.mtitle{font-family:'Barlow Condensed',sans-serif;font-size:1rem;font-weight:800;
+  color:var(--gold);letter-spacing:2px;text-transform:uppercase;margin-bottom:14px;}
+.mact{display:flex;gap:7px;justify-content:flex-end;margin-top:14px;}
+
+/* ── RECEIPT ── */
+.receipt{background:#fff;color:#000;border-radius:var(--r);padding:16px;font-family:monospace;font-size:.78rem;line-height:1.8;max-width:280px;margin:0 auto;}
+.receipt h3{text-align:center;font-size:.9rem;margin-bottom:4px;}
+.receipt hr{border:none;border-top:1px dashed #999;margin:6px 0;}
+.receipt .r-row{display:flex;justify-content:space-between;}
+.receipt .r-total{font-weight:700;font-size:.9rem;}
+
+/* ── MISC ── */
+.frow-act{display:flex;justify-content:space-between;align-items:center;margin-bottom:11px;flex-wrap:wrap;gap:8px;}
+.filter-row{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:10px;}
+.filter-row .inp{flex:1;min-width:110px;max-width:190px;}
+.empty{text-align:center;padding:28px;color:var(--muted);}
+.empty span{font-size:2.2rem;opacity:.2;display:block;margin-bottom:7px;}
+.loader{display:flex;align-items:center;justify-content:center;padding:24px;gap:8px;color:var(--muted);font-size:.8rem;}
+.spin{display:inline-block;width:14px;height:14px;border:2px solid var(--border);border-top-color:var(--gold);border-radius:50%;animation:spin .7s linear infinite;}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* ── TOAST ── */
+#toast{position:fixed;bottom:14px;right:12px;background:var(--gold);color:#000;
+  padding:8px 16px;border-radius:var(--r);font-weight:700;font-size:.84rem;
+  font-family:'Barlow Condensed',sans-serif;letter-spacing:.5px;
+  opacity:0;transform:translateY(8px);transition:all .25s;pointer-events:none;
+  z-index:9999;box-shadow:0 6px 24px rgba(0,0,0,.6);}
+#toast.show{opacity:1;transform:translateY(0)}
+#toast.t-rd{background:var(--red);color:#fff;}
+#toast.t-gr{background:var(--green);color:#fff;}
+
+/* ── CHART BAR ── */
+.chart-row{display:flex;align-items:center;gap:9px;margin-bottom:8px;}
+.chart-lbl{font-size:.74rem;color:var(--muted2);min-width:80px;text-overflow:ellipsis;overflow:hidden;white-space:nowrap;}
+.chart-bar-wrap{flex:1;background:var(--border);border-radius:2px;height:10px;overflow:hidden;}
+.chart-bar{height:100%;background:linear-gradient(90deg,var(--gold2),var(--gold));border-radius:2px;transition:width .7s;}
+.chart-val{font-size:.72rem;font-weight:700;color:var(--gold);min-width:60px;text-align:right;}
+
+/* stock warning pulse */
+@keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(239,68,68,.4)}50%{box-shadow:0 0 0 6px rgba(239,68,68,0)}}
+.item-low{animation:pulse 2s infinite;}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">
+    <div class="logo-icon">🌿</div>
+    <div>
+      <div class="logo-name">MOGOKA DUKA</div>
+      <div class="logo-sub">Nairobi · Shop Manager</div>
+    </div>
+  </div>
+  <div class="nav">
+    <button class="nb active" onclick="go('pos',this)">🛒 SALE</button>
+    <button class="nb" onclick="go('stock',this)">📦 STOCK</button>
+    <button class="nb" onclick="go('sales',this)">📋 SALES</button>
+    <button class="nb" onclick="go('expenses',this)">💸 EXPENSES</button>
+    <button class="nb" onclick="go('debts',this)">👥 MKOPO</button>
+    <button class="nb" onclick="go('reports',this)">📊 REPORTS</button>
+    <button class="nb" onclick="go('setup',this)">⚙ SETUP</button>
+  </div>
+  <div class="hdr-right">
+    <div class="live-dot" id="ldot"></div>
+    <div class="live-txt" id="lstatus">connecting</div>
+    <div class="date-badge" id="dateBadge"></div>
+  </div>
+</header>
+
+<div class="main">
+
+<!-- ═══════ POS / SALE ═══════ -->
+<div class="tab active" id="tab-pos">
+  <div class="sg" id="posSg"></div>
+  <div class="pos-layout">
+    <!-- Items -->
+    <div>
+      <div class="frow-act">
+        <div class="sec" style="margin:0">🌿 ITEMS</div>
+        <div style="display:flex;gap:6px;align-items:center">
+          <input class="inp" id="posSearch" placeholder="🔍 Search item…" oninput="renderItems()" style="max-width:180px">
+          <select class="inp" id="posCat" onchange="renderItems()" style="max-width:140px">
+            <option value="">All Categories</option>
+            <option value="miraa">🌿 Miraa</option>
+            <option value="drinks">🥤 Drinks</option>
+            <option value="groceries">🛒 Groceries</option>
+            <option value="cigarettes">🚬 Cigarettes</option>
+            <option value="other">📦 Other</option>
+          </select>
+        </div>
+      </div>
+      <div class="items-grid" id="itemsGrid">
+        <div class="loader"><div class="spin"></div> Loading…</div>
+      </div>
+    </div>
+    <!-- Cart -->
+    <div class="cart-panel">
+      <div class="cart-title">
+        <span>🧾 CART</span>
+        <button class="btn btn-xs btn-ghost" onclick="clearCart()">Clear</button>
+      </div>
+      <div class="cart-items" id="cartItems">
+        <div class="cart-empty">Tap an item to add</div>
+      </div>
+      <div class="cart-total"><span>TOTAL</span><span id="cartTotal">KSh 0</span></div>
+      <div style="margin:8px 0 4px">
+        <div class="label" style="margin-bottom:4px">Customer (optional)</div>
+        <input class="inp" id="cartCustomer" placeholder="Customer name / mkopo">
+      </div>
+      <div class="label" style="margin-bottom:4px">Payment Method</div>
+      <div class="pay-method">
+        <div class="pay-btn active" id="pm-cash" onclick="setPM('cash')">💵 Cash</div>
+        <div class="pay-btn" id="pm-mpesa" onclick="setPM('mpesa')">📱 M-Pesa</div>
+        <div class="pay-btn" id="pm-mkopo" onclick="setPM('mkopo')">📒 Mkopo</div>
+      </div>
+      <div class="cart-actions">
+        <button class="btn btn-gd" style="width:100%;justify-content:center;font-size:1.05rem" onclick="checkout()">✓ COMPLETE SALE</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════ STOCK ═══════ -->
+<div class="tab" id="tab-stock">
+  <div class="frow-act">
+    <div class="sec" style="margin:0">📦 STOCK MANAGEMENT</div>
+    <button class="btn btn-gd" onclick="om('mAddItem')">＋ ADD ITEM</button>
+  </div>
+  <div class="sg" id="stockSg"></div>
+  <div class="filter-row">
+    <input class="inp" id="stockSearch" placeholder="🔍 Search…" oninput="renderStockTable()">
+    <select class="inp" id="stockCatF" onchange="renderStockTable()">
+      <option value="">All Categories</option>
+      <option value="miraa">🌿 Miraa</option>
+      <option value="drinks">🥤 Drinks</option>
+      <option value="groceries">🛒 Groceries</option>
+      <option value="cigarettes">🚬 Cigarettes</option>
+      <option value="other">📦 Other</option>
+    </select>
+    <select class="inp" id="stockStatusF" onchange="renderStockTable()">
+      <option value="">All Stock</option>
+      <option value="low">⚠ Low Stock</option>
+      <option value="out">🔴 Out of Stock</option>
+    </select>
+  </div>
+  <div class="tw">
+    <table class="tbl">
+      <thead><tr><th>Item</th><th>Category</th><th>Buy Price</th><th>Sell Price</th><th>Stock</th><th>Min Stock</th><th>Value</th><th>Profit/unit</th><th></th></tr></thead>
+      <tbody id="stockTb"></tbody>
+    </table>
+  </div>
+</div>
+
+<!-- ═══════ SALES ═══════ -->
+<div class="tab" id="tab-sales">
+  <div class="frow-act">
+    <div class="sec" style="margin:0">📋 SALES HISTORY</div>
+    <button class="btn btn-gd" onclick="om('mManualSale')">＋ MANUAL SALE</button>
+  </div>
+  <div class="sg" id="salesSg"></div>
+  <div class="filter-row">
+    <input class="inp" id="salesDateF" type="date" onchange="renderSalesTb()">
+    <select class="inp" id="salesPMF" onchange="renderSalesTb()">
+      <option value="">All Methods</option>
+      <option value="cash">Cash</option>
+      <option value="mpesa">M-Pesa</option>
+      <option value="mkopo">Mkopo</option>
+    </select>
+    <input class="inp" id="salesSearch" placeholder="🔍 Customer…" oninput="renderSalesTb()">
+  </div>
+  <div class="tw">
+    <table class="tbl">
+      <thead><tr><th>Time</th><th>Items</th><th>Customer</th><th>Method</th><th>Amount</th><th>Profit</th><th></th></tr></thead>
+      <tbody id="salesTb"></tbody>
+    </table>
+  </div>
+</div>
+
+<!-- ═══════ EXPENSES ═══════ -->
+<div class="tab" id="tab-expenses">
+  <div class="frow-act">
+    <div class="sec" style="margin:0">💸 EXPENSES</div>
+    <button class="btn btn-gd" onclick="om('mAddExp')">＋ ADD EXPENSE</button>
+  </div>
+  <div class="sg" id="expSg"></div>
+  <div class="tw">
+    <table class="tbl">
+      <thead><tr><th>Date</th><th>Category</th><th>Description</th><th>Amount</th><th>Paid By</th><th></th></tr></thead>
+      <tbody id="expTb"></tbody>
+    </table>
+  </div>
+</div>
+
+<!-- ═══════ DEBTS / MKOPO ═══════ -->
+<div class="tab" id="tab-debts">
+  <div class="frow-act">
+    <div class="sec" style="margin:0">👥 MKOPO (DEBTS)</div>
+    <button class="btn btn-gd" onclick="om('mAddDebt')">＋ ADD MKOPO</button>
+  </div>
+  <div class="sg" id="debtSg"></div>
+  <div class="filter-row">
+    <input class="inp" id="debtSearch" placeholder="🔍 Search customer…" oninput="renderDebts()">
+    <select class="inp" id="debtStatusF" onchange="renderDebts()">
+      <option value="">All</option>
+      <option value="unpaid">Unpaid</option>
+      <option value="partial">Partial</option>
+      <option value="paid">Paid</option>
+    </select>
+  </div>
+  <div id="debtsList"></div>
+</div>
+
+<!-- ═══════ REPORTS ═══════ -->
+<div class="tab" id="tab-reports">
+  <div class="sec">📊 REPORTS & ANALYTICS</div>
+  <div class="sg" id="repSg"></div>
+  <div class="g2" style="margin-bottom:12px">
+    <div class="card">
+      <div class="card-title">📈 Daily Sales — Last 7 Days</div>
+      <div style="display:flex;align-items:flex-end;gap:5px;height:110px;padding:5px 0" id="repDailyChart"></div>
+    </div>
+    <div class="card">
+      <div class="card-title">🥇 Top Selling Items</div>
+      <div id="repTopItems"></div>
+    </div>
+  </div>
+  <div class="g2">
+    <div class="card">
+      <div class="card-title">💰 Sales by Category</div>
+      <div id="repByCat"></div>
+    </div>
+    <div class="card">
+      <div class="card-title">💳 Sales by Payment Method</div>
+      <div id="repByMethod"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════ SETUP ═══════ -->
+<div class="tab" id="tab-setup">
+  <div class="sec">⚙ SETUP</div>
+  <div class="g2">
+    <div class="card">
+      <div class="card-title">🏪 Shop Info</div>
+      <div class="fg" style="margin-bottom:8px"><div class="label">Shop Name</div><input class="inp" id="sName" placeholder="e.g. Mogoka ya Nairobi"></div>
+      <div class="fg" style="margin-bottom:8px"><div class="label">Owner Name</div><input class="inp" id="sOwner" placeholder="e.g. Kamau"></div>
+      <div class="fg" style="margin-bottom:8px"><div class="label">Phone (M-Pesa)</div><input class="inp" id="sPhone" placeholder="07XX XXX XXX"></div>
+      <div class="fg" style="margin-bottom:12px"><div class="label">Location</div><input class="inp" id="sLoc" placeholder="e.g. Gikomba, Nairobi"></div>
+      <button class="btn btn-gd" onclick="saveSett()">💾 Save</button>
+    </div>
+    <div class="card">
+      <div class="card-title">🗄️ SQL — Create Tables</div>
+      <p style="font-size:.72rem;color:var(--muted2);margin-bottom:8px;line-height:1.5">Run in Supabase → SQL Editor:</p>
+      <div style="background:var(--bg);border:1px solid var(--border);border-radius:var(--r);padding:9px;font-family:monospace;font-size:.6rem;color:#86efac;line-height:1.8;overflow:auto;white-space:pre;max-height:280px" id="sqlOut"></div>
+      <button class="btn btn-ghost btn-sm" style="margin-top:7px;width:100%" onclick="cpSql()">📋 Copy SQL</button>
+    </div>
+  </div>
+</div>
+
+</div><!-- /main -->
+
+<!-- ═══════ RECEIPT MODAL ═══════ -->
+<div class="mbd" id="mReceipt">
+  <div class="modal" style="max-width:340px">
+    <div class="mtitle">🧾 RECEIPT</div>
+    <div id="receiptContent"></div>
+    <div class="mact">
+      <button class="btn btn-ghost btn-sm" onclick="window.print()">🖨 Print</button>
+      <button class="btn btn-gd" onclick="cm('mReceipt')">Done</button>
+    </div>
+  </div>
+</div>
+
+<!-- ADD ITEM -->
+<div class="mbd" id="mAddItem">
+  <div class="modal">
+    <div class="mtitle" id="mAddItemTitle">＋ ADD STOCK ITEM</div>
+    <input type="hidden" id="editItemId">
+    <div class="frow">
+      <div class="fg"><div class="label">Item Name *</div><input class="inp" id="iName" placeholder="e.g. Muguka Grade A"></div>
+      <div class="fg"><div class="label">Category</div>
+        <select class="inp" id="iCat">
+          <option value="miraa">🌿 Miraa / Mogoka</option>
+          <option value="drinks">🥤 Drinks</option>
+          <option value="groceries">🛒 Groceries</option>
+          <option value="cigarettes">🚬 Cigarettes</option>
+          <option value="other">📦 Other</option>
+        </select>
+      </div>
+    </div>
+    <div class="frow">
+      <div class="fg"><div class="label">Buy Price (KSh) *</div><input class="inp" type="number" id="iBuy" placeholder="0"></div>
+      <div class="fg"><div class="label">Sell Price (KSh) *</div><input class="inp" type="number" id="iSell" placeholder="0"></div>
+    </div>
+    <div class="frow">
+      <div class="fg"><div class="label">Current Stock (units)</div><input class="inp" type="number" id="iStock" placeholder="0"></div>
+      <div class="fg"><div class="label">Unit</div><input class="inp" id="iUnit" placeholder="e.g. kg, bunch, pkt, bottle"></div>
+    </div>
+    <div class="frow">
+      <div class="fg"><div class="label">Min Stock Alert</div><input class="inp" type="number" id="iMin" placeholder="5" value="5"></div>
+      <div class="fg"><div class="label">Barcode / Code (optional)</div><input class="inp" id="iCode" placeholder="SKU or code"></div>
+    </div>
+    <div class="mact">
+      <button class="btn btn-ghost btn-sm" onclick="cm('mAddItem')">Cancel</button>
+      <button class="btn btn-gd" onclick="saveItem()">💾 Save Item</button>
+    </div>
+  </div>
+</div>
+
+<!-- RESTOCK MODAL -->
+<div class="mbd" id="mRestock">
+  <div class="modal" style="max-width:380px">
+    <div class="mtitle">📦 RESTOCK</div>
+    <div id="restockItemName" style="font-size:.9rem;color:var(--muted2);margin-bottom:12px"></div>
+    <input type="hidden" id="restockItemId">
+    <div class="frow">
+      <div class="fg"><div class="label">Add Quantity</div><input class="inp" type="number" id="restockQty" placeholder="0" min="1"></div>
+      <div class="fg"><div class="label">New Buy Price (KSh)</div><input class="inp" type="number" id="restockBuy" placeholder="leave blank to keep"></div>
+    </div>
+    <div class="fg" style="margin-bottom:8px"><div class="label">Supplier / Note</div><input class="inp" id="restockNote" placeholder="e.g. From Meru market"></div>
+    <div class="mact">
+      <button class="btn btn-ghost btn-sm" onclick="cm('mRestock')">Cancel</button>
+      <button class="btn btn-gd" onclick="doRestock()">📦 Restock</button>
+    </div>
+  </div>
+</div>
+
+<!-- MANUAL SALE -->
+<div class="mbd" id="mManualSale">
+  <div class="modal">
+    <div class="mtitle">＋ MANUAL SALE</div>
+    <div class="frow">
+      <div class="fg"><div class="label">Item *</div><select class="inp" id="msSItem"><option value="">-- Select --</option></select></div>
+      <div class="fg"><div class="label">Qty</div><input class="inp" type="number" id="msQty" value="1" min="1"></div>
+    </div>
+    <div class="frow">
+      <div class="fg"><div class="label">Amount (KSh) *</div><input class="inp" type="number" id="msAmt" placeholder="0"></div>
+      <div class="fg"><div class="label">Payment</div>
+        <select class="inp" id="msPM"><option value="cash">Cash</option><option value="mpesa">M-Pesa</option><option value="mkopo">Mkopo</option></select>
+      </div>
+    </div>
+    <div class="fg" style="margin-bottom:8px"><div class="label">Customer</div><input class="inp" id="msCust" placeholder="Name (required for mkopo)"></div>
+    <div class="mact">
+      <button class="btn btn-ghost btn-sm" onclick="cm('mManualSale')">Cancel</button>
+      <button class="btn btn-gd" onclick="saveManualSale()">✓ Save Sale</button>
+    </div>
+  </div>
+</div>
+
+<!-- ADD EXPENSE -->
+<div class="mbd" id="mAddExp">
+  <div class="modal">
+    <div class="mtitle">💸 ADD EXPENSE</div>
+    <div class="frow">
+      <div class="fg"><div class="label">Category</div>
+        <select class="inp" id="eCat">
+          <option value="stock">Stock Purchase</option>
+          <option value="rent">Rent / Space</option>
+          <option value="transport">Transport</option>
+          <option value="utilities">Utilities</option>
+          <option value="salary">Salary / Wages</option>
+          <option value="other">Other</option>
+        </select>
+      </div>
+      <div class="fg"><div class="label">Amount (KSh) *</div><input class="inp" type="number" id="eAmt" placeholder="0"></div>
+    </div>
+    <div class="frow">
+      <div class="fg"><div class="label">Date</div><input class="inp" type="date" id="eDt"></div>
+      <div class="fg"><div class="label">Paid By</div>
+        <select class="inp" id="ePaidBy"><option value="cash">Cash</option><option value="mpesa">M-Pesa</option></select>
+      </div>
+    </div>
+    <div class="fg" style="margin-bottom:8px"><div class="label">Description</div><input class="inp" id="eDesc" placeholder="e.g. Miraa from Meru — 10kg"></div>
+    <div class="mact">
+      <button class="btn btn-ghost btn-sm" onclick="cm('mAddExp')">Cancel</button>
+      <button class="btn btn-gd" onclick="saveExp()">💾 Save</button>
+    </div>
+  </div>
+</div>
+
+<!-- ADD DEBT -->
+<div class="mbd" id="mAddDebt">
+  <div class="modal">
+    <div class="mtitle">📒 ADD MKOPO</div>
+    <div class="frow">
+      <div class="fg"><div class="label">Customer Name *</div><input class="inp" id="dName" placeholder="Full name"></div>
+      <div class="fg"><div class="label">Phone</div><input class="inp" id="dPhone" placeholder="07XX XXX XXX"></div>
+    </div>
+    <div class="frow">
+      <div class="fg"><div class="label">Amount Owed (KSh) *</div><input class="inp" type="number" id="dAmt" placeholder="0"></div>
+      <div class="fg"><div class="label">Date</div><input class="inp" type="date" id="dDt"></div>
+    </div>
+    <div class="fg" style="margin-bottom:8px"><div class="label">Items / Note</div><input class="inp" id="dNote" placeholder="e.g. 1 bundle miraa + 2 Krest"></div>
+    <div class="mact">
+      <button class="btn btn-ghost btn-sm" onclick="cm('mAddDebt')">Cancel</button>
+      <button class="btn btn-gd" onclick="saveDebt()">📒 Save Mkopo</button>
+    </div>
+  </div>
+</div>
+
+<!-- PAY DEBT MODAL -->
+<div class="mbd" id="mPayDebt">
+  <div class="modal" style="max-width:360px">
+    <div class="mtitle">💰 RECORD PAYMENT</div>
+    <div id="payDebtInfo" style="font-size:.85rem;color:var(--muted2);margin-bottom:10px"></div>
+    <input type="hidden" id="payDebtId">
+    <div class="frow">
+      <div class="fg"><div class="label">Amount Paid (KSh)</div><input class="inp" type="number" id="payDebtAmt" placeholder="0"></div>
+      <div class="fg"><div class="label">Method</div>
+        <select class="inp" id="payDebtMethod"><option value="cash">Cash</option><option value="mpesa">M-Pesa</option></select>
+      </div>
+    </div>
+    <div class="mact">
+      <button class="btn btn-ghost btn-sm" onclick="cm('mPayDebt')">Cancel</button>
+      <button class="btn btn-gd" onclick="recordDebtPay()">💰 Record Payment</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+const SB_URL='https://wcntqnswiackihaheukw.supabase.co';
+const SB_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6IndjbnRxbnN3aWFja2loYWhldWt3Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzMyOTE3NjYsImV4cCI6MjA4ODg2Nzc2Nn0.CNHlUalxGXQQ8UEiskbrLIp6yrcS-G72rl7u1QJGV08';
+const sb=supabase.createClient(SB_URL,SB_KEY);
+
+let items=[],sales=[],expenses=[],debts=[];
+let cart=[];
+let payMethod='cash';
+let sett={name:'Mogoka Duka',owner:'',phone:'',loc:'Nairobi'};
+
+// ── HELPERS ──
+const pad=n=>String(n).padStart(2,'0');
+const now=()=>{const d=new Date();return`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`};
+const timeNow=()=>{const d=new Date();return`${pad(d.getHours())}:${pad(d.getMinutes())}`;};
+const KSH=v=>`KSh ${Number(v||0).toLocaleString('en-KE',{maximumFractionDigits:0})}`;
+const catEmoji=c=>({miraa:'🌿',drinks:'🥤',groceries:'🛒',cigarettes:'🚬',other:'📦'}[c]||'📦');
+const om=id=>document.getElementById(id).classList.add('open');
+const cm=id=>document.getElementById(id).classList.remove('open');
+const dbOnline=()=>{document.getElementById('ldot').className='live-dot';document.getElementById('lstatus').textContent='LIVE';};
+const dbOffline=()=>{document.getElementById('ldot').className='live-dot off';document.getElementById('lstatus').textContent='OFFLINE';};
+
+function toast(msg,t=''){
+  const e=document.getElementById('toast');e.textContent=msg;e.className='';
+  if(t)e.classList.add('t-'+t);
+  e.classList.add('show');setTimeout(()=>e.classList.remove('show'),3000);
+}
+
+function go(name,btn){
+  document.querySelectorAll('.tab').forEach(e=>e.classList.remove('active'));
+  document.querySelectorAll('.nb').forEach(e=>e.classList.remove('active'));
+  document.getElementById('tab-'+name).classList.add('active');
+  if(btn)btn.classList.add('active');
+  ({pos:renderPOS,stock:renderStock,sales:renderSalesTab,expenses:renderExpenses,debts:renderDebts,reports:renderReports,setup:renderSetup}[name]||Function)();
+}
+
+// ── DATE ──
+function updateDate(){
+  const d=new Date();
+  document.getElementById('dateBadge').textContent=d.toLocaleDateString('en-KE',{weekday:'short',day:'numeric',month:'short'}).toUpperCase();
+}
+updateDate();setInterval(updateDate,60000);
+
+// ── POS ──
+function renderPOS(){
+  renderItems();renderPosSg();
+}
+
+function renderPosSg(){
+  const todaySales=sales.filter(s=>s.date===now());
+  const todayRev=todaySales.reduce((s,x)=>s+(x.amount||0),0);
+  const todayProfit=todaySales.reduce((s,x)=>s+(x.profit||0),0);
+  const todayCount=todaySales.length;
+  const lowStock=items.filter(i=>(i.stock||0)<=(i.min_stock||5)&&(i.stock||0)>0).length;
+  document.getElementById('posSg').innerHTML=[
+    {l:"Today's Sales",v:KSH(todayRev),s:todayCount+' transactions',c:'gd',cls:'gd'},
+    {l:"Today's Profit",v:KSH(todayProfit),s:'After cost',c:'gr',cls:'gr'},
+    {l:'Items in Stock',v:items.length,s:lowStock+' low stock',c:'bl',cls:'bl'},
+    {l:'Cart Items',v:cart.reduce((s,x)=>s+x.qty,0),s:'In current sale',c:'or',cls:'or'},
+  ].map(s=>`<div class="sbox ${s.cls}"><div class="sl">${s.l}</div><div class="sv ${s.c}">${s.v}</div><div class="ss">${s.s}</div></div>`).join('');
+}
+
+function renderItems(){
+  const q=(document.getElementById('posSearch')?.value||'').toLowerCase();
+  const cat=document.getElementById('posCat')?.value||'';
+  let list=items;
+  if(q)list=list.filter(i=>(i.name||'').toLowerCase().includes(q)||(i.code||'').toLowerCase().includes(q));
+  if(cat)list=list.filter(i=>i.category===cat);
+  const grid=document.getElementById('itemsGrid');
+  if(!list.length){grid.innerHTML='<div class="empty"><span>📦</span>No items found</div>';return;}
+  grid.innerHTML=list.map(i=>{
+    const low=(i.stock||0)<=(i.min_stock||5)&&(i.stock||0)>0;
+    const out=(i.stock||0)<=0;
+    return`<div class="item-btn ${low?'item-low':''} ${out?'item-out':''}" onclick="addToCart(${i.id})">
+      <div class="item-emoji">${catEmoji(i.category)}</div>
+      <div class="item-name">${i.name}</div>
+      <div class="item-price">${KSH(i.sell_price)}</div>
+      <div class="item-stock" style="color:${out?'var(--red)':low?'var(--orange)':'var(--muted2)'}">${out?'OUT OF STOCK':low?`⚠ ${i.stock} left`:`${i.stock||0} ${i.unit||'units'}`}</div>
+    </div>`;
+  }).join('');
+}
+
+function addToCart(id){
+  const item=items.find(i=>i.id===id);if(!item)return;
+  if((item.stock||0)<=0){toast('Out of stock!','rd');return;}
+  const ex=cart.find(c=>c.id===id);
+  if(ex){
+    if(ex.qty>=item.stock){toast('Not enough stock!','rd');return;}
+    ex.qty++;
+  }else{cart.push({id,name:item.name,price:item.sell_price,buy:item.buy_price,qty:1,stock:item.stock});}
+  renderCart();renderPosSg();
+}
+
+function renderCart(){
+  const el=document.getElementById('cartItems');
+  if(!cart.length){el.innerHTML='<div class="cart-empty">Tap an item to add</div>';document.getElementById('cartTotal').textContent='KSh 0';return;}
+  el.innerHTML=cart.map((c,i)=>`
+    <div class="cart-row">
+      <div class="cart-row-name">${c.name}</div>
+      <div class="cart-qty">
+        <button class="cart-qty-btn" onclick="cartQty(${i},-1)">−</button>
+        <div class="cart-qty-n">${c.qty}</div>
+        <button class="cart-qty-btn" onclick="cartQty(${i},1)">+</button>
+      </div>
+      <div class="cart-row-price">${KSH(c.price*c.qty)}</div>
+    </div>`).join('');
+  const total=cart.reduce((s,c)=>s+c.price*c.qty,0);
+  document.getElementById('cartTotal').textContent=KSH(total);
+}
+
+function cartQty(i,d){
+  cart[i].qty+=d;
+  if(cart[i].qty<=0)cart.splice(i,1);
+  else if(cart[i].qty>cart[i].stock){cart[i].qty=cart[i].stock;toast('Max stock reached','rd');}
+  renderCart();renderPosSg();
+}
+function clearCart(){cart=[];renderCart();renderPosSg();}
+
+function setPM(m){
+  payMethod=m;
+  document.querySelectorAll('.pay-btn').forEach(b=>b.classList.remove('active'));
+  document.getElementById('pm-'+m).classList.add('active');
+}
+
+async function checkout(){
+  if(!cart.length){toast('Add items to cart first!','rd');return;}
+  if(payMethod==='mkopo'&&!document.getElementById('cartCustomer').value.trim()){toast('Enter customer name for Mkopo','rd');return;}
+  const total=cart.reduce((s,c)=>s+c.price*c.qty,0);
+  const profit=cart.reduce((s,c)=>s+(c.price-c.buy)*c.qty,0);
+  const customer=document.getElementById('cartCustomer').value.trim();
+  const itemsSummary=cart.map(c=>`${c.name} x${c.qty}`).join(', ');
+  const itemsDetail=JSON.stringify(cart.map(c=>({id:c.id,name:c.name,qty:c.qty,price:c.price})));
+  const sale={id:Date.now(),date:now(),time:timeNow(),items:itemsSummary,items_detail:itemsDetail,customer,method:payMethod,amount:total,profit,created_at:new Date().toISOString()};
+  // deduct stock
+  for(const c of cart){
+    const item=items.find(i=>i.id===c.id);
+    if(item)item.stock=Math.max(0,(item.stock||0)-c.qty);
+    try{await sb.from('mogoka_items').update({stock:item.stock}).eq('id',c.id);}catch(e){}
+  }
+  // if mkopo, add debt
+  if(payMethod==='mkopo'&&customer){
+    const debt={id:Date.now()+1,customer_name:customer,phone:'',amount:total,amount_paid:0,status:'unpaid',note:itemsSummary,date:now(),created_at:new Date().toISOString()};
+    try{await sb.from('mogoka_debts').insert(debt);}catch(e){}
+    debts=[debt,...debts];
+  }
+  try{const{data,error}=await sb.from('mogoka_sales').insert(sale).select().single();if(error)throw error;sales=[data,...sales];dbOnline();}
+  catch(e){sales=[sale,...sales];dbOffline();}
+  showReceipt(sale,cart);
+  cart=[];document.getElementById('cartCustomer').value='';
+  renderCart();renderItems();renderPosSg();toast('✓ Sale complete!','gr');
+}
+
+function showReceipt(sale,cartSnap){
+  const d=new Date();
+  document.getElementById('receiptContent').innerHTML=`
+    <div class="receipt">
+      <h3>${sett.name||'MOGOKA DUKA'}</h3>
+      <div style="text-align:center;font-size:.68rem;color:#555">${sett.loc||'Nairobi'} · ${sett.phone||''}</div>
+      <hr>
+      <div style="font-size:.65rem;color:#555">${d.toLocaleDateString()} ${d.toLocaleTimeString()}</div>
+      ${sale.customer?`<div style="font-size:.65rem">Customer: ${sale.customer}</div>`:''}
+      <hr>
+      ${cartSnap.map(c=>`<div class="r-row"><span>${c.name} x${c.qty}</span><span>${KSH(c.price*c.qty)}</span></div>`).join('')}
+      <hr>
+      <div class="r-row r-total"><span>TOTAL</span><span>${KSH(sale.amount)}</span></div>
+      <div class="r-row" style="font-size:.68rem;color:#555"><span>Payment</span><span>${sale.method.toUpperCase()}</span></div>
+      <hr>
+      <div style="text-align:center;font-size:.65rem;color:#777">Asante kwa kununua! 🙏</div>
+    </div>`;
+  om('mReceipt');
+}
+
+// ── STOCK ──
+function renderStock(){
+  renderStockTable();renderStockSg();
+  const sel=document.getElementById('msSItem');
+  if(sel)sel.innerHTML='<option value="">-- Select --</option>'+items.map(i=>`<option value="${i.id}">${i.name}</option>`).join('');
+}
+
+function renderStockSg(){
+  const totalVal=items.reduce((s,i)=>s+(i.buy_price||0)*(i.stock||0),0);
+  const low=items.filter(i=>(i.stock||0)<=(i.min_stock||5)&&(i.stock||0)>0).length;
+  const out=items.filter(i=>(i.stock||0)<=0).length;
+  document.getElementById('stockSg').innerHTML=[
+    {l:'Total Items',v:items.length,s:'In catalogue',c:'gd',cls:'gd'},
+    {l:'Stock Value',v:KSH(totalVal),s:'At buy price',c:'bl',cls:'bl'},
+    {l:'Low Stock',v:low,s:'Need restock',c:'or',cls:'or'},
+    {l:'Out of Stock',v:out,s:'Urgently needed',c:'rd',cls:'rd'},
+  ].map(s=>`<div class="sbox ${s.cls}"><div class="sl">${s.l}</div><div class="sv ${s.c}">${s.v}</div><div class="ss">${s.s}</div></div>`).join('');
+}
+
+function renderStockTable(){
+  const q=(document.getElementById('stockSearch')?.value||'').toLowerCase();
+  const cat=document.getElementById('stockCatF')?.value||'';
+  const st=document.getElementById('stockStatusF')?.value||'';
+  let list=items;
+  if(q)list=list.filter(i=>(i.name||'').toLowerCase().includes(q));
+  if(cat)list=list.filter(i=>i.category===cat);
+  if(st==='low')list=list.filter(i=>(i.stock||0)<=(i.min_stock||5)&&(i.stock||0)>0);
+  if(st==='out')list=list.filter(i=>(i.stock||0)<=0);
+  document.getElementById('stockTb').innerHTML=list.length?list.map(i=>{
+    const low=(i.stock||0)<=(i.min_stock||5);
+    const out=(i.stock||0)<=0;
+    const profit=(i.sell_price||0)-(i.buy_price||0);
+    return`<tr>
+      <td><span style="margin-right:5px">${catEmoji(i.category)}</span><strong>${i.name}</strong>${i.code?`<span style="font-size:.65rem;color:var(--muted2);margin-left:5px">${i.code}</span>`:''}</td>
+      <td><span class="badge b-gd">${i.category||'other'}</span></td>
+      <td>${KSH(i.buy_price)}</td>
+      <td style="color:var(--gold);font-weight:600">${KSH(i.sell_price)}</td>
+      <td style="font-weight:700;color:${out?'var(--red)':low?'var(--orange)':'var(--green)'}">${i.stock||0} ${i.unit||''}</td>
+      <td style="font-size:.75rem;color:var(--muted2)">${i.min_stock||5}</td>
+      <td style="font-size:.75rem">${KSH((i.buy_price||0)*(i.stock||0))}</td>
+      <td style="color:${profit>0?'var(--green)':'var(--red)'}">+${KSH(profit)}</td>
+      <td style="display:flex;gap:4px;flex-wrap:wrap;padding:6px">
+        <button class="btn btn-ghost btn-xs" onclick="openRestock(${i.id})">📦 Restock</button>
+        <button class="btn btn-ghost btn-xs" onclick="openEditItem(${i.id})">✏</button>
+        <button class="btn btn-xs" style="background:transparent;border:none;color:var(--red);cursor:pointer" onclick="delItem(${i.id})">🗑</button>
+      </td>
+    </tr>`;
+  }).join(''):'<tr><td colspan="9"><div class="empty"><span>📦</span>No items found</div></td></tr>';
+}
+
+function openRestock(id){
+  const item=items.find(i=>i.id===id);if(!item)return;
+  document.getElementById('restockItemId').value=id;
+  document.getElementById('restockItemName').textContent=`${catEmoji(item.category)} ${item.name} — Current stock: ${item.stock||0} ${item.unit||'units'}`;
+  document.getElementById('restockQty').value='';
+  document.getElementById('restockBuy').value='';
+  document.getElementById('restockNote').value='';
+  om('mRestock');
+}
+
+async function doRestock(){
+  const id=parseInt(document.getElementById('restockItemId').value);
+  const qty=parseInt(document.getElementById('restockQty').value)||0;
+  if(!qty||qty<1){toast('Enter quantity','rd');return;}
+  const item=items.find(i=>i.id===id);if(!item)return;
+  const newStock=(item.stock||0)+qty;
+  const newBuy=parseFloat(document.getElementById('restockBuy').value)||item.buy_price;
+  try{await sb.from('mogoka_items').update({stock:newStock,buy_price:newBuy}).eq('id',id);dbOnline();}catch(e){dbOffline();}
+  item.stock=newStock;item.buy_price=newBuy;
+  cm('mRestock');renderStockTable();renderItems();renderStockSg();
+  toast(`📦 Restocked ${qty} units!`,'gr');
+}
+
+function openEditItem(id){
+  const item=items.find(i=>i.id===id);if(!item)return;
+  document.getElementById('mAddItemTitle').textContent='✏ EDIT ITEM';
+  document.getElementById('editItemId').value=id;
+  document.getElementById('iName').value=item.name||'';
+  document.getElementById('iCat').value=item.category||'miraa';
+  document.getElementById('iBuy').value=item.buy_price||'';
+  document.getElementById('iSell').value=item.sell_price||'';
+  document.getElementById('iStock').value=item.stock||'';
+  document.getElementById('iUnit').value=item.unit||'';
+  document.getElementById('iMin').value=item.min_stock||5;
+  document.getElementById('iCode').value=item.code||'';
+  om('mAddItem');
+}
+
+async function saveItem(){
+  const name=document.getElementById('iName').value.trim();
+  if(!name){toast('Enter item name','rd');return;}
+  const editId=parseInt(document.getElementById('editItemId').value)||0;
+  const rec={name,category:document.getElementById('iCat').value,buy_price:parseFloat(document.getElementById('iBuy').value)||0,sell_price:parseFloat(document.getElementById('iSell').value)||0,stock:parseInt(document.getElementById('iStock').value)||0,unit:document.getElementById('iUnit').value||'pcs',min_stock:parseInt(document.getElementById('iMin').value)||5,code:document.getElementById('iCode').value};
+  if(editId){
+    try{await sb.from('mogoka_items').update(rec).eq('id',editId);dbOnline();}catch(e){dbOffline();}
+    const idx=items.findIndex(i=>i.id===editId);if(idx>=0)items[idx]={...items[idx],...rec};
+  }else{
+    rec.id=Date.now();rec.created_at=new Date().toISOString();
+    try{const{data,error}=await sb.from('mogoka_items').insert(rec).select().single();if(error)throw error;items=[data,...items];dbOnline();}
+    catch(e){items=[rec,...items];dbOffline();}
+  }
+  cm('mAddItem');
+  document.getElementById('editItemId').value='';
+  document.getElementById('mAddItemTitle').textContent='＋ ADD STOCK ITEM';
+  ['iName','iBuy','iSell','iStock','iUnit','iCode'].forEach(id=>{const e=document.getElementById(id);if(e)e.value='';});
+  document.getElementById('iMin').value=5;
+  renderStockTable();renderItems();renderStockSg();renderPosSg();
+  toast(editId?'Item updated!':'Item added!','gr');
+}
+
+async function delItem(id){
+  if(!confirm('Delete this item?'))return;
+  try{await sb.from('mogoka_items').delete().eq('id',id);}catch(e){}
+  items=items.filter(i=>i.id!==id);
+  renderStockTable();renderItems();toast('Deleted','rd');
+}
+
+// ── SALES ──
+function renderSalesTab(){renderSalesTb();renderSalesSg();}
+function renderSalesSg(){
+  const todaySales=sales.filter(s=>s.date===now());
+  const todayRev=todaySales.reduce((s,x)=>s+(x.amount||0),0);
+  const todayProfit=todaySales.reduce((s,x)=>s+(x.profit||0),0);
+  const mpesa=sales.filter(s=>s.method==='mpesa').reduce((s,x)=>s+(x.amount||0),0);
+  const mkopo=sales.filter(s=>s.method==='mkopo').reduce((s,x)=>s+(x.amount||0),0);
+  document.getElementById('salesSg').innerHTML=[
+    {l:"Today's Revenue",v:KSH(todayRev),s:todaySales.length+' sales today',c:'gd',cls:'gd'},
+    {l:"Today's Profit",v:KSH(todayProfit),s:'Net margin',c:'gr',cls:'gr'},
+    {l:'M-Pesa Total',v:KSH(mpesa),s:'All time',c:'bl',cls:'bl'},
+    {l:'Mkopo Total',v:KSH(mkopo),s:'Credit sales',c:'rd',cls:'rd'},
+  ].map(s=>`<div class="sbox ${s.cls}"><div class="sl">${s.l}</div><div class="sv ${s.c}">${s.v}</div><div class="ss">${s.s}</div></div>`).join('');
+}
+function renderSalesTb(){
+  const df=document.getElementById('salesDateF')?.value||'';
+  const pmf=document.getElementById('salesPMF')?.value||'';
+  const sf=(document.getElementById('salesSearch')?.value||'').toLowerCase();
+  let list=sales;
+  if(df)list=list.filter(s=>s.date===df);
+  if(pmf)list=list.filter(s=>s.method===pmf);
+  if(sf)list=list.filter(s=>(s.customer||'').toLowerCase().includes(sf)||(s.items||'').toLowerCase().includes(sf));
+  document.getElementById('salesTb').innerHTML=list.length?list.map(s=>`<tr>
+    <td style="font-size:.72rem;white-space:nowrap">${s.date||'—'} ${s.time||''}</td>
+    <td style="font-size:.75rem;max-width:200px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${s.items||'—'}</td>
+    <td style="font-size:.78rem">${s.customer||'—'}</td>
+    <td><span class="badge b-${s.method==='cash'?'gr':s.method==='mpesa'?'bl':'rd'}">${s.method}</span></td>
+    <td style="font-weight:700;color:var(--gold)">${KSH(s.amount)}</td>
+    <td style="color:var(--green);font-size:.8rem">+${KSH(s.profit||0)}</td>
+    <td><button class="btn btn-xs btn-ghost" style="color:var(--red)" onclick="delSale(${s.id})">🗑</button></td>
+  </tr>`).join(''):'<tr><td colspan="7"><div class="empty"><span>📋</span>No sales found</div></td></tr>';
+}
+
+async function saveManualSale(){
+  const itemId=document.getElementById('msSItem').value;
+  const qty=parseInt(document.getElementById('msQty').value)||1;
+  const amt=parseFloat(document.getElementById('msAmt').value)||0;
+  if(!amt){toast('Enter amount','rd');return;}
+  const item=items.find(i=>i.id==itemId);
+  const buyTotal=item?(item.buy_price||0)*qty:0;
+  const profit=amt-buyTotal;
+  const sale={id:Date.now(),date:now(),time:timeNow(),items:item?`${item.name} x${qty}`:'Manual sale',customer:document.getElementById('msCust').value,method:document.getElementById('msPM').value,amount:amt,profit,created_at:new Date().toISOString()};
+  if(document.getElementById('msPM').value==='mkopo'&&sale.customer){
+    const debt={id:Date.now()+1,customer_name:sale.customer,phone:'',amount:amt,amount_paid:0,status:'unpaid',note:sale.items,date:now(),created_at:new Date().toISOString()};
+    try{await sb.from('mogoka_debts').insert(debt);}catch(e){}
+    debts=[debt,...debts];
+  }
+  try{const{data,error}=await sb.from('mogoka_sales').insert(sale).select().single();if(error)throw error;sales=[data,...sales];dbOnline();}
+  catch(e){sales=[sale,...sales];dbOffline();}
+  cm('mManualSale');renderSalesTb();renderSalesSg();toast('✓ Sale saved!','gr');
+}
+
+async function delSale(id){if(!confirm('Delete?'))return;try{await sb.from('mogoka_sales').delete().eq('id',id);}catch(e){}sales=sales.filter(s=>s.id!==id);renderSalesTb();renderSalesSg();toast('Deleted','rd');}
+
+// ── EXPENSES ──
+function renderExpenses(){
+  const total=expenses.reduce((s,e)=>s+(e.amount||0),0);
+  const todayExp=expenses.filter(e=>e.date===now()).reduce((s,e)=>s+(e.amount||0),0);
+  const stock=expenses.filter(e=>e.category==='stock').reduce((s,e)=>s+(e.amount||0),0);
+  document.getElementById('expSg').innerHTML=[
+    {l:'Total Expenses',v:KSH(total),s:'All time',c:'rd',cls:'rd'},
+    {l:"Today's Expenses",v:KSH(todayExp),s:'Today only',c:'or',cls:'or'},
+    {l:'Stock Purchases',v:KSH(stock),s:'Buying cost',c:'bl',cls:'bl'},
+  ].map(s=>`<div class="sbox ${s.cls}"><div class="sl">${s.l}</div><div class="sv ${s.c}">${s.v}</div><div class="ss">${s.s}</div></div>`).join('');
+  document.getElementById('expTb').innerHTML=expenses.length?expenses.map(e=>`<tr>
+    <td style="font-size:.74rem">${e.date||'—'}</td>
+    <td><span class="badge b-or">${e.category}</span></td>
+    <td>${e.description||'—'}</td>
+    <td style="font-weight:700;color:var(--red)">${KSH(e.amount)}</td>
+    <td><span class="badge b-${e.paid_by==='mpesa'?'bl':'gr'}">${e.paid_by}</span></td>
+    <td><button class="btn btn-xs btn-ghost" style="color:var(--red)" onclick="delExp(${e.id})">🗑</button></td>
+  </tr>`).join(''):'<tr><td colspan="6"><div class="empty"><span>💸</span>No expenses</div></td></tr>';
+}
+
+async function saveExp(){
+  const amt=parseFloat(document.getElementById('eAmt').value)||0;
+  if(!amt){toast('Enter amount','rd');return;}
+  const rec={id:Date.now(),category:document.getElementById('eCat').value,amount:amt,date:document.getElementById('eDt').value||now(),paid_by:document.getElementById('ePaidBy').value,description:document.getElementById('eDesc').value,created_at:new Date().toISOString()};
+  try{const{data,error}=await sb.from('mogoka_expenses').insert(rec).select().single();if(error)throw error;expenses=[data,...expenses];dbOnline();}
+  catch(e){expenses=[rec,...expenses];dbOffline();}
+  cm('mAddExp');document.getElementById('eAmt').value='';document.getElementById('eDesc').value='';
+  renderExpenses();toast('Expense saved!');
+}
+async function delExp(id){if(!confirm('Delete?'))return;try{await sb.from('mogoka_expenses').delete().eq('id',id);}catch(e){}expenses=expenses.filter(e=>e.id!==id);renderExpenses();toast('Deleted','rd');}
+
+// ── DEBTS / MKOPO ──
+function renderDebts(){
+  const total=debts.filter(d=>d.status!=='paid').reduce((s,d)=>s+(d.amount||0)-(d.amount_paid||0),0);
+  const count=debts.filter(d=>d.status!=='paid').length;
+  const paid=debts.filter(d=>d.status==='paid').length;
+  document.getElementById('debtSg').innerHTML=[
+    {l:'Total Owed',v:KSH(total),s:count+' customers',c:'rd',cls:'rd'},
+    {l:'Open Debts',v:count,s:'Unpaid/partial',c:'or',cls:'or'},
+    {l:'Cleared Debts',v:paid,s:'Fully paid',c:'gr',cls:'gr'},
+  ].map(s=>`<div class="sbox ${s.cls}"><div class="sl">${s.l}</div><div class="sv ${s.c}">${s.v}</div><div class="ss">${s.s}</div></div>`).join('');
+
+  const q=(document.getElementById('debtSearch')?.value||'').toLowerCase();
+  const sf=document.getElementById('debtStatusF')?.value||'';
+  let list=debts;
+  if(q)list=list.filter(d=>(d.customer_name||'').toLowerCase().includes(q));
+  if(sf)list=list.filter(d=>d.status===sf);
+
+  document.getElementById('debtsList').innerHTML=list.length?list.map(d=>{
+    const owed=(d.amount||0)-(d.amount_paid||0);
+    const pct=d.amount?Math.round((d.amount_paid||0)/d.amount*100):0;
+    return`<div class="debt-card">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:6px">
+        <div>
+          <div class="debt-name">${d.customer_name} ${d.phone?`<span style="font-size:.7rem;color:var(--muted2)">· ${d.phone}</span>`:''}</div>
+          <div style="font-size:.72rem;color:var(--muted2);margin-top:2px">${d.note||''} · ${d.date||''}</div>
+        </div>
+        <div style="text-align:right">
+          <div class="debt-amt">${KSH(owed)} owed</div>
+          <div style="font-size:.68rem;color:var(--muted2)">of ${KSH(d.amount)} total</div>
+        </div>
+      </div>
+      <div class="debt-bar"><div class="debt-fill" style="width:${pct}%"></div></div>
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <div><span class="badge b-${d.status==='paid'?'gr':d.status==='partial'?'or':'rd'}">${d.status}</span> <span style="font-size:.65rem;color:var(--muted2)">${pct}% paid</span></div>
+        <div style="display:flex;gap:5px">
+          ${d.status!=='paid'?`<button class="btn btn-gr btn-xs" onclick="openPayDebt(${d.id})">💰 Pay</button>`:''}
+          ${d.phone?`<button class="btn btn-ghost btn-xs" onclick="window.open('https://wa.me/254${d.phone.replace(/^0/,'').replace(/\D/g,'')}?text=Habari ${d.customer_name}, mkopo wako ni ${KSH(owed)}')">💬</button>`:''}
+          <button class="btn btn-xs" style="background:transparent;border:none;color:var(--red);cursor:pointer" onclick="delDebt(${d.id})">🗑</button>
+        </div>
+      </div>
+    </div>`;
+  }).join(''):'<div class="empty"><span>👥</span>No debts found</div>';
+}
+
+function openPayDebt(id){
+  const d=debts.find(x=>x.id===id);if(!d)return;
+  const owed=(d.amount||0)-(d.amount_paid||0);
+  document.getElementById('payDebtId').value=id;
+  document.getElementById('payDebtInfo').textContent=`${d.customer_name} — owes ${KSH(owed)}`;
+  document.getElementById('payDebtAmt').value=owed;
+  om('mPayDebt');
+}
+
+async function recordDebtPay(){
+  const id=parseInt(document.getElementById('payDebtId').value);
+  const amt=parseFloat(document.getElementById('payDebtAmt').value)||0;
+  if(!amt){toast('Enter amount','rd');return;}
+  const d=debts.find(x=>x.id===id);if(!d)return;
+  const newPaid=(d.amount_paid||0)+amt;
+  const newStatus=newPaid>=d.amount?'paid':newPaid>0?'partial':'unpaid';
+  try{await sb.from('mogoka_debts').update({amount_paid:newPaid,status:newStatus}).eq('id',id);dbOnline();}catch(e){dbOffline();}
+  d.amount_paid=newPaid;d.status=newStatus;
+  cm('mPayDebt');renderDebts();toast(`💰 ${KSH(amt)} recorded!`,'gr');
+}
+
+async function saveDebt(){
+  const name=document.getElementById('dName').value.trim();
+  if(!name){toast('Enter customer name','rd');return;}
+  const amt=parseFloat(document.getElementById('dAmt').value)||0;
+  const rec={id:Date.now(),customer_name:name,phone:document.getElementById('dPhone').value,amount:amt,amount_paid:0,status:'unpaid',note:document.getElementById('dNote').value,date:document.getElementById('dDt').value||now(),created_at:new Date().toISOString()};
+  try{const{data,error}=await sb.from('mogoka_debts').insert(rec).select().single();if(error)throw error;debts=[data,...debts];dbOnline();}
+  catch(e){debts=[rec,...debts];dbOffline();}
+  cm('mAddDebt');['dName','dPhone','dAmt','dNote'].forEach(id=>{const e=document.getElementById(id);if(e)e.value='';});
+  renderDebts();toast('📒 Mkopo saved!');
+}
+async function delDebt(id){if(!confirm('Delete?'))return;try{await sb.from('mogoka_debts').delete().eq('id',id);}catch(e){}debts=debts.filter(d=>d.id!==id);renderDebts();toast('Deleted','rd');}
+
+// ── REPORTS ──
+function renderReports(){
+  const totalRev=sales.reduce((s,x)=>s+(x.amount||0),0);
+  const totalProfit=sales.reduce((s,x)=>s+(x.profit||0),0);
+  const totalExp=expenses.reduce((s,x)=>s+(x.amount||0),0);
+  const netProfit=totalProfit-totalExp;
+  const todayRev=sales.filter(s=>s.date===now()).reduce((s,x)=>s+(x.amount||0),0);
+  document.getElementById('repSg').innerHTML=[
+    {l:'Total Revenue',v:KSH(totalRev),s:'All sales',c:'gd',cls:'gd'},
+    {l:'Gross Profit',v:KSH(totalProfit),s:'Before expenses',c:'gr',cls:'gr'},
+    {l:'Total Expenses',v:KSH(totalExp),s:'All costs',c:'rd',cls:'rd'},
+    {l:'Net Profit',v:KSH(netProfit),s:'Take-home',c:netProfit>=0?'gr':'rd',cls:netProfit>=0?'gr':'rd'},
+    {l:"Today's Revenue",v:KSH(todayRev),s:'Today only',c:'gd',cls:'gd'},
+  ].map(s=>`<div class="sbox ${s.cls}"><div class="sl">${s.l}</div><div class="sv ${s.c}">${s.v}</div><div class="ss">${s.s}</div></div>`).join('');
+
+  // 7-day chart
+  const days=[];for(let i=6;i>=0;i--){const d=new Date();d.setDate(d.getDate()-i);days.push({lbl:d.toLocaleDateString('en-KE',{weekday:'short'}).toUpperCase().slice(0,3),date:`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`});}
+  const dv=days.map(d=>sales.filter(s=>s.date===d.date).reduce((s,x)=>s+(x.amount||0),0));
+  const maxD=Math.max(...dv,1);
+  document.getElementById('repDailyChart').innerHTML=days.map((d,i)=>{const v=dv[i];const h=Math.max(3,(v/maxD*100)).toFixed(1);return`<div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:3px"><div style="font-size:.52rem;color:var(--gold);font-weight:700">${v>0?Math.round(v/1000)+'k':''}</div><div style="width:100%;background:linear-gradient(180deg,var(--gold2),var(--gold));border-radius:2px 2px 0 0;min-height:3px;height:${h}px"></div><div style="font-size:.52rem;color:var(--muted2)">${d.lbl}</div></div>`;}).join('');
+
+  // Top items from sales
+  const itemCount={};
+  sales.forEach(s=>{try{const items=JSON.parse(s.items_detail||'[]');items.forEach(i=>{itemCount[i.name]=(itemCount[i.name]||0)+i.qty;});}catch(e){}});
+  const topItems=Object.entries(itemCount).sort((a,b)=>b[1]-a[1]).slice(0,8);
+  const maxI=Math.max(...topItems.map(x=>x[1]),1);
+  document.getElementById('repTopItems').innerHTML=topItems.length?topItems.map(([name,qty])=>`<div class="chart-row"><div class="chart-lbl">${name}</div><div class="chart-bar-wrap"><div class="chart-bar" style="width:${(qty/maxI*100).toFixed(1)}%"></div></div><div class="chart-val">${qty} sold</div></div>`).join(''):'<div class="empty" style="padding:14px"><span>📊</span>No data yet</div>';
+
+  // By category
+  const catRev={};sales.forEach(s=>{try{const it=JSON.parse(s.items_detail||'[]');it.forEach(i=>{const item=items.find(x=>x.id===i.id||x.name===i.name);const cat=item?.category||'other';catRev[cat]=(catRev[cat]||0)+(i.price||0)*(i.qty||1);});}catch(e){catRev['other']=(catRev['other']||0)+(s.amount||0);}});
+  const maxCat=Math.max(...Object.values(catRev),1);
+  document.getElementById('repByCat').innerHTML=Object.entries(catRev).sort((a,b)=>b[1]-a[1]).map(([cat,v])=>`<div class="chart-row"><div class="chart-lbl">${catEmoji(cat)} ${cat}</div><div class="chart-bar-wrap"><div class="chart-bar" style="width:${(v/maxCat*100).toFixed(1)}%"></div></div><div class="chart-val">${KSH(v)}</div></div>`).join('')||'<div class="empty" style="padding:14px"><span>📊</span>No data</div>';
+
+  // By method
+  const methods={};sales.forEach(s=>{methods[s.method]=(methods[s.method]||0)+(s.amount||0);});
+  const maxM=Math.max(...Object.values(methods),1);
+  document.getElementById('repByMethod').innerHTML=Object.entries(methods).sort((a,b)=>b[1]-a[1]).map(([m,v])=>`<div class="chart-row"><div class="chart-lbl">${m==='cash'?'💵':m==='mpesa'?'📱':'📒'} ${m.toUpperCase()}</div><div class="chart-bar-wrap"><div class="chart-bar" style="width:${(v/maxM*100).toFixed(1)}%"></div></div><div class="chart-val">${KSH(v)}</div></div>`).join('')||'<div class="empty" style="padding:14px"><span>📊</span>No data</div>';
+}
+
+// ── SETUP ──
+function renderSetup(){
+  document.getElementById('sName').value=sett.name||'';
+  document.getElementById('sOwner').value=sett.owner||'';
+  document.getElementById('sPhone').value=sett.phone||'';
+  document.getElementById('sLoc').value=sett.loc||'';
+  document.getElementById('sqlOut').textContent=`-- MOGOKA DUKA SQL
+-- Run in Supabase SQL Editor
+
+CREATE TABLE IF NOT EXISTS mogoka_items (
+  id bigint PRIMARY KEY,
+  name text NOT NULL,
+  category text DEFAULT 'other',
+  buy_price numeric DEFAULT 0,
+  sell_price numeric DEFAULT 0,
+  stock numeric DEFAULT 0,
+  unit text DEFAULT 'pcs',
+  min_stock int DEFAULT 5,
+  code text,
+  created_at timestamptz DEFAULT now()
+);
+
+CREATE TABLE IF NOT EXISTS mogoka_sales (
+  id bigint PRIMARY KEY,
+  date text,
+  time text,
+  items text,
+  items_detail text,
+  customer text,
+  method text DEFAULT 'cash',
+  amount numeric DEFAULT 0,
+  profit numeric DEFAULT 0,
+  created_at timestamptz DEFAULT now()
+);
+
+CREATE TABLE IF NOT EXISTS mogoka_expenses (
+  id bigint PRIMARY KEY,
+  category text DEFAULT 'other',
+  description text,
+  amount numeric DEFAULT 0,
+  date text,
+  paid_by text DEFAULT 'cash',
+  created_at timestamptz DEFAULT now()
+);
+
+CREATE TABLE IF NOT EXISTS mogoka_debts (
+  id bigint PRIMARY KEY,
+  customer_name text NOT NULL,
+  phone text,
+  amount numeric DEFAULT 0,
+  amount_paid numeric DEFAULT 0,
+  status text DEFAULT 'unpaid',
+  note text,
+  date text,
+  created_at timestamptz DEFAULT now()
+);`;
+  document.getElementById('eDt').value=now();
+  document.getElementById('dDt').value=now();
+}
+
+function saveSett(){
+  sett.name=document.getElementById('sName').value||'Mogoka Duka';
+  sett.owner=document.getElementById('sOwner').value;
+  sett.phone=document.getElementById('sPhone').value;
+  sett.loc=document.getElementById('sLoc').value;
+  localStorage.setItem('mg_sett',JSON.stringify(sett));
+  toast('Settings saved!','gr');
+}
+function cpSql(){navigator.clipboard.writeText(document.getElementById('sqlOut').textContent).then(()=>toast('SQL Copied!')).catch(()=>toast('Select manually','rd'));}
+
+// ── INIT ──
+async function init(){
+  try{const s=localStorage.getItem('mg_sett');if(s)Object.assign(sett,JSON.parse(s));}catch(e){}
+  document.getElementById('eDt').value=now();
+  document.getElementById('dDt').value=now();
+  try{
+    const[it,sa,ex,db]=await Promise.all([
+      sb.from('mogoka_items').select('*').order('category').order('name'),
+      sb.from('mogoka_sales').select('*').order('id',{ascending:false}),
+      sb.from('mogoka_expenses').select('*').order('id',{ascending:false}),
+      sb.from('mogoka_debts').select('*').order('id',{ascending:false}),
+    ]);
+    items=it.data||[];sales=sa.data||[];expenses=ex.data||[];debts=db.data||[];
+    dbOnline();
+  }catch(e){dbOffline();}
+  renderPOS();renderSetup();
+  // realtime
+  sb.channel('mogoka').on('postgres_changes',{event:'*',schema:'public'},(payload)=>{
+    if(payload.table==='mogoka_sales'){if(payload.eventType==='INSERT')sales=[payload.new,...sales];}
+    if(payload.table==='mogoka_items'){const idx=items.findIndex(i=>i.id===payload.new?.id);if(idx>=0)items[idx]=payload.new;}
+    renderPosSg();
+  }).subscribe();
+}
+init();
+</script>
+</body>
+</html>
